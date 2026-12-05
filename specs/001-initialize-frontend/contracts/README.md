@@ -1,6 +1,14 @@
 # Contract Design Map
 
-This directory records design, not a second executable contract. [APIS](../../../docs/APIS.md) remains the proposed agreement until US1 introduces the root baseline.
+This directory records Phase 1 design, reviewed 2026-12-05, not a second executable contract. [APIS](../../../docs/APIS.md) remains the proposed agreement until US1 introduces the root baseline.
+
+## Interface design documents
+
+- [HTTP operations](http.md): all 14 stable operation IDs, request/success representations, security context, and applicable failures.
+- [Events and recovery](events.md): event fields, ordering, message watermarks, subscription cursors, and termination/recovery semantics.
+- [Validation and generation](validation.md): schema dialect, manifest categories, coverage inventory, generated artifacts, command lifecycle, and compatibility limits.
+
+These documents refine the planned root artifacts below; implementing them remains US1 and the later consumer/mock stories.
 
 ## Canonical targets
 

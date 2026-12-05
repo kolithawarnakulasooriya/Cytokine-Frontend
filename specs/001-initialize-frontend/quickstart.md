@@ -1,10 +1,12 @@
 # Quickstart Validation Guide
 
-Status: future run guide, 2026-12-04. Commands become available when their tasks are implemented. None has been run successfully as part of planning.
+Status: future run guide, reviewed 2026-12-05. Commands become available when their tasks are implemented. None has been run successfully as part of planning.
 
 ## Prerequisites
 
 Use Setup's exact Node/npm versions and lockfile. Set throwaway mock credentials in an untracked environment file using names from the future `.env.example`. Do not use provider keys or real accounts in demo fixtures. Real-service mode requires a separately configured BFF.
+
+Setup records the engine/peer compatibility table before installing a candidate combination. Use the installed test runners after their configuration exists; authoring browser tests before UI implementation does not make a missing browser host meaningful failure evidence. Start the applicable host before validating behavior.
 
 ## Contract MVP: US1
 
@@ -20,6 +22,8 @@ npm run contracts:compat
 
 Expected: operation/status/error/event coverage is complete, valid/invalid examples produce expected verdicts, generation is current, and compatibility is checked against an explicit previous baseline or recorded initial adoption. Remove one required example in a disposable copy and verify failure. Provisional checks do not establish backend agreement.
 
+The first validation run can compile/check schemas and examples without generating consumers. Generation then produces the future `src/lib/api/generated/` artifacts, and check-only mode establishes freshness. Compatibility invocation uses the prior reference recorded in the baseline; first adoption must be explicit rather than silently skipped. [Validation design](contracts/validation.md) defines what each verdict establishes.
+
 ## Application: US2–US6
 
 ```bash
@@ -29,6 +33,21 @@ npm run dev:mock
 Expected: visible demo shell, theme, responsive navigation, and real HTTP mock cookies after US3. Follow [tasks.md](tasks.md) story tests: sign-in/refresh/logout; more than 30 chats; two model choices; one streamed turn with Stop/recovery. Direct saved-chat addresses resolve through SPA routing.
 
 For real-service development, set `CYTOKINE_BFF_ORIGIN` only in Vite's development-server environment and run `npm run dev`. Missing configuration must stop startup, never select mocks.
+
+`dev:mock` starts both Vite and the loopback HTTP mock with a development-only demo indicator. Configure fault scenarios through test/process fixtures, not application query parameters or a production-accessible bypass. Production artifacts contain neither mock imports nor a runtime mode switch.
+
+### Incremental validation boundaries
+
+| Story | Independent validation | Evidence boundary |
+| --- | --- | --- |
+| US1 | Schema/manifest coverage, valid/invalid examples, deterministic generation, conservative compatibility verdict | Contract MVP; no actual service approval implied |
+| US2 | Clean startup, theme/layout/error states, controlled deep-link shell, missing-real-config failure, production output separation | Test-only controlled session/chat responses; no application auth bypass or proof of cookie login |
+| US3 | Two users; login failures/success, refresh, expiry, confirmed/unconfirmed logout, HTTP cookie/storage observations | Mock HTTP behavior first; HTTPS/live policy remains separate |
+| US4 | More than 30 chats, paging, stale searches, unavailable URLs, account reset, older-page reading position | Saved messages/model snapshots may be controlled; production ownership still requires live evidence |
+| US5 | Two permitted models, defaults/exact IDs, saved choices, unavailable/empty states, active-run lock | Controlled run state allowed; accepted-model transmission completes in US6 |
+| US6 | One accepted turn, byte/event recovery, message watermark hydration, Stop races, refresh/navigation/uncertain retry | Mock behavior; real persistence/restart/inference/edge acceptance remains distinct |
+
+Run auth observations with actual HTTP cookies after US3, and full saved transcript/model restoration after US4–US5. A shell-only US2 checkpoint cannot claim those later increments are complete.
 
 ## Automated checks
 
@@ -46,6 +65,8 @@ npm run build
 ```
 
 Required tests cannot pass when absent; API/stream/state coverage reaches 80% statements/branches. Inspect output for mock imports/fixtures, credentials, and server-only origin values. Use a production-style test host to verify deep links, missing-asset 404s, and API errors remaining JSON.
+
+Record the baseline and exact build/toolchain with each observed result. The two-second shell and 100-ms pending/delta targets use a recorded browser/hardware/workload profile; store service queue/generation timings separately. Write no passing evidence before the command and scenario actually complete.
 
 ## Live validation
 

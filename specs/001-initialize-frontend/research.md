@@ -1,6 +1,6 @@
 # Research: Cytokine Frontend Initialization
 
-Status: planning decisions, 2026-12-04. Existing repository documents and constitution v1.0.0 supply the product decisions. No live service was contacted and no dependency was installed for this research.
+Status: planning decisions, reviewed 2026-12-05. Existing repository documents and constitution v1.0.0 supply the product decisions. Primary documentation was checked for the schema/tooling details below; no private service was contacted and no dependency was installed.
 
 ## Static frontend and separate BFF
 
@@ -49,3 +49,37 @@ Status: planning decisions, 2026-12-04. Existing repository documents and consti
 **Rationale**: The older reference ranges do not establish today's supported combination. Plans cannot claim installations, backend approval, durable persistence, or passing service checks.
 
 **Alternatives considered**: Inventing exact versions/sign-off is misleading. Blocking local delivery on private infrastructure is unnecessary because the spec permits provisional demonstration work.
+
+## Reproducible version selection
+
+**Decision**: T002 records a Node/npm/Svelte/SvelteKit/static-adapter/Vite compatibility table using exact candidate versions, published engine/peer metadata, the source date, and actual install/check/build results. Select supported non-prerelease releases satisfying the intersection; commit the resolved lockfile and refresh the table when the combination changes.
+
+**Rationale**: Version selection is a bounded implementation gate with reproducible evidence, not a request for another architecture choice. The official [npm view documentation](https://docs.npmjs.com/cli/v11/commands/npm-view/) supports inspecting specified package versions and metadata fields; do not substitute an unrecorded moving `latest` value for the chosen baseline.
+
+**Alternatives considered**: A guessed version table becomes stale and can misstate compatibility. Deferring pinning without naming its evidence permits irreproducible setups.
+
+## Schema dialect and compatibility direction
+
+**Decision**: Canonical entity/event schemas explicitly use JSON Schema 2020-12 and stable local identifiers. Configure the draft-2020 validator and formats deliberately. Define nullability through JSON types and requiredness separately. Request schemas reject unauthorized writable fields; responses and known events tolerate compatible additive optional fields while validating their required structure. Unknown event types follow the separate envelope/recovery policy.
+
+**Rationale**: [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.1.html#schema-object) uses a JSON Schema 2020-12-based schema model. [Ajv's version guidance](https://ajv.js.org/json-schema.html#draft-2020-12) requires its dedicated 2020-12 validator class. Keeping mutation strictness separate from response extensibility preserves the release compatibility policy.
+
+**Alternatives considered**: Treating nullable fields as optional changes the wire contract. Rejecting every new response field would break the promised additive compatibility. Mixing dialects in one validator instance makes checks unreliable.
+
+## Example verdicts and compatibility limits
+
+**Decision**: Give schema examples and behavior scenarios distinct manifest entries and verdicts. Derive mandatory operation/status/error/event coverage from the declared baseline rather than from the examples claiming coverage. Compile local schemas and generate ESM validators in Node; generated files carry baseline/generator provenance and deterministic check-only comparison.
+
+**Rationale**: A valid error response can represent an intentionally denied action. Payload validation cannot establish authorization or durable effects. Ajv supports [standalone ESM generation](https://ajv.js.org/standalone.html), keeping browser runtime schema compilation outside the design.
+
+**Alternatives considered**: Calling all negative cases schema-invalid hides forbidden-but-well-formed requests. Treating a schema diff as proof of arbitrary behavioral compatibility overstates what static tools can establish.
+
+**Decision**: Compatibility checks are conservative: known incompatible structural changes fail; unsupported or semantically consequential changes require explicit review and matching scenario evidence. A first adoption is recorded explicitly; it is not silently compared against an empty document. See [validation design](contracts/validation.md).
+
+## Scope and lifecycle refinements
+
+**Decision**: Keep the 32,000-character limit on submitted user text only. Keep every active-run event, then every event for at least 24 hours after termination. Model browser submission/connection state independently from authoritative run status; terminal outcomes and message watermarks govern recovery.
+
+**Rationale**: These clarify the existing APIS agreement rather than introduce new capabilities or routes. The previous summary wording must not create a smaller assistant-output limit or imply that only terminal event frames are retained.
+
+**Alternatives considered**: Applying submission limits to all messages can reject valid output. Combining browser disconnection with server failure can duplicate work or falsely complete an answer.

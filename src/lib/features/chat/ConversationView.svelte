@@ -33,16 +33,4 @@
     <span class="eyebrow">A NEW CONVERSATION, A NEW POSSIBILITY</span>
     <h1>What would you like<br class="mobile-break" /> to explore?</h1>
     <p>Bring your questions. Let’s make room for discovery.</p>
-    <div class="prompt-cards">
-      {#each prompts as prompt (prompt.title)}<button
-          onclick={() => {
-            setDraft(prompt.text);
-            document.querySelector<HTMLTextAreaElement>('textarea[aria-label="Message"]')?.focus();
-          }}
-        >
-          <span class="prompt-icon"><Icon name={prompt.icon} size={19} /></span><strong>
-            {prompt.title}
-          </strong><span>{prompt.text}</span><span class="prompt-arrow" aria-hidden="true">↗</span>
-        </button>{/each}
-    </div>
   </div>{/if}

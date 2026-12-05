@@ -1,0 +1,50 @@
+{
+  "scope": "Representative design-token pairs, not a full accessibility certification",
+  "samples": {
+    "light_main": {
+      "foreground": "#1e2826",
+      "background": "#fafbfc",
+      "ratio": 14.62
+    },
+    "light_muted": {
+      "foreground": "#617069",
+      "background": "#fafbfc",
+      "ratio": 5.03
+    },
+    "light_sidebar": {
+      "foreground": "#617069",
+      "background": "#f0f2f4",
+      "ratio": 4.64
+    },
+    "light_faint": {
+      "foreground": "#69766f",
+      "background": "#fafbfc",
+      "ratio": 4.58
+    },
+    "light_primary": {
+      "foreground": "#ffffff",
+      "background": "#157b62",
+      "ratio": 5.2
+    },
+    "dark_main": {
+      "foreground": "#e9eeeb",
+      "background": "#191e1d",
+      "ratio": 14.38
+    },
+    "dark_muted": {
+      "foreground": "#a2afa8",
+      "background": "#191e1d",
+      "ratio": 7.42
+    },
+    "dark_faint": {
+      "foreground": "#8b9c92",
+      "background": "#202725",
+      "ratio": 5.27
+    },
+    "dark_primary": {
+      "foreground": "#202725",
+      "background": "#81c6a7",
+      "ratio": 7.67
+    }
+  }
+}

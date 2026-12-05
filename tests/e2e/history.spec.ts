@@ -1,0 +1,21 @@
+import { expect, test } from '@playwright/test';
+import { signIn } from './support';
+test('paginates, searches, opens and refreshes saved conversations', async ({ page }) => {
+  await signIn(page);
+  await expect(page.locator('.history-item')).toHaveCount(30);
+  await page.getByRole('button', { name: 'Load more conversations' }).click();
+  await expect.poll(() => page.locator('.history-item').count()).toBeGreaterThanOrEqual(38);
+  await page.getByLabel('Search conversations').fill('JAK');
+  await expect(page.locator('.history-item')).toHaveCount(4);
+  await page.locator('.history-item').first().click();
+  await expect(page).toHaveURL(/\/c\//);
+  await expect(page.getByText('This is a seeded demo conversation.')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('This is a seeded demo conversation.')).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  await page.getByRole('dialog', { name: 'Navigation' }).locator('.history-item').first().click();
+  await expect(page.getByRole('dialog', { name: 'Navigation' })).toHaveCount(0);
+  await page.goto('/c/unavailable');
+  await expect(page.getByRole('heading', { name: 'Conversation unavailable' })).toBeVisible();
+});

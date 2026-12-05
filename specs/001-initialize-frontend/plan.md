@@ -4,15 +4,30 @@
 
 **Git branch at planning**: `main`; no branch was created or checked out. Setup resolved the existing feature directory independently of the current branch.
 
-**Input**: [Specification](spec.md), [roadmap](../../docs/TASKS.md), [architecture](../../docs/Architecture.md), [API agreement](../../docs/APIS.md), and constitution v1.0.0.
+**Input**: [Specification](spec.md), [roadmap §3: First iteration: frontend delivery](../../docs/TASKS.md#3-first-iteration-frontend-delivery), [selected execution scope](tasks.md#selected-scope), [architecture](../../docs/Architecture.md), [API agreement](../../docs/APIS.md), and constitution v1.0.0.
 
 **Status**: Design only. Runtime code, executable schemas, package scripts, and services remain unimplemented.
 
 ## Summary
 
-Deliver all six specification stories: a checkable service contract; a runnable static frontend; username/password cookie authentication; saved-chat navigation; authorized model selection; and recoverable streamed turns. Use an independent SvelteKit SPA and loopback HTTP mock BFF for local delivery. Production identity, persistence, execution, and model access remain in a separate BFF/runtime.
+The selected work is the five frontend stories, **US2–US6**, plus their validation and candidate preparation: **70 tasks, T024–T093**. Deliver a runnable template, username/password cookie sign-in, saved-chat navigation, model selection, and recoverable streamed turns using an independent SvelteKit SPA and loopback HTTP mock BFF. Production identity, persistence, execution, and model access remain in a separate BFF/runtime.
 
-US1 is the contract MVP. US1–US2 provide a reviewable shell; US1–US6 plus live evidence are required for v0.1. The roadmap remains the release-level source; [tasks.md](tasks.md) supplies implementation granularity.
+Retain **23 prerequisites, T001–T023**, including US1's executable contract milestone. The full feature still has 93 tasks and six specification stories; selecting frontend delivery does not mark the prerequisites complete or renumber stories. **US2's working template is the frontend MVP** after those prerequisites. All five frontend stories and actual-service evidence remain necessary for live v0.1 acceptance.
+
+## Selected delivery milestones
+
+| Roadmap milestone | Story / detailed tasks | Planned outcome and acceptance boundary |
+| --- | --- | --- |
+| T00/B00 prerequisites | Shared setup + US1, T001–T023 | Versioned/checkable provisional local baseline; record actual ownership and live blockers separately |
+| T01 working template | US2, T024–T035 | Repeatable responsive shell, theme/states, controlled deep links, explicit modes, production output separation |
+| T02 authentication | US3, T036–T045 | Real HTTP mock-cookie login, restoration, expiry, logout, account isolation; actual HTTPS/service policy remains external |
+| T03 chat list | US4, T046–T055 | Paginated title search, read-only saved snapshots, unavailable states, account/view-safe responses |
+| T05 model selection | US5, T056–T064 | Exact catalog IDs/defaults, saved selection, unavailable/empty handling, active-run lock |
+| T04 chat interface | US6, T065–T083 | One accepted mock turn, safe incremental text, explicit Stop, uncertain-action and snapshot recovery |
+| T06 local quality | T084–T088 | Required checks, coverage, accessibility, responsiveness, and production build/routing evidence |
+| T06/T07 live acceptance | T089–T093 | Actual-service checks followed by accurate acceptance/candidate records; unavailable dependencies remain blocked |
+
+Execution order is prerequisites → template → auth → history → models → turns → local quality → live acceptance. The selected scope contains 60 story tasks and 10 cross-cutting tasks; 15 are parallel-marked only in the ready groups in `tasks.md`. Local mock delivery may advance while actual services are unavailable, using the documented provisional baseline. Backend implementation and deployment are outside this frontend plan.
 
 ## Technical Context
 
@@ -32,7 +47,7 @@ US1 is the contract MVP. US1–US2 provide a reviewable shell; US1–US6 plus li
 
 **Constraints**: HttpOnly cookie, CSRF/origin enforcement, no browser auth-token storage, no private browser endpoints/secrets, no transcript caching, safe Markdown, stable idempotency keys, one active run per chat, message-watermark recovery, and accurate terminal status.
 
-**Scale/Scope**: Six stories, three routes (`/auth`, `/`, `/c/[id]`), 14 HTTP operations and six known events. Test more than 30 chats, older pages, two users, and two selectable fixture models. No live inference capacity promise is inferred.
+**Scale/Scope**: Five selected frontend stories and 70 delivery tasks, with the 23-task contract/setup prerequisite track retained. Three routes (`/auth`, `/`, `/c/[id]`) consume the existing 14 HTTP operations and six known events. Test more than 30 chats, older pages, two users, and two selectable fixture models. No live inference capacity promise is inferred.
 
 ## Constitution Check
 
@@ -58,7 +73,7 @@ specs/001-initialize-frontend/
   research.md
   data-model.md
   quickstart.md
-  contracts/README.md          # design map, not a second executable baseline
+  contracts/                  # README, HTTP, events, validation, UI composition design
   tasks.md
   validation/                 # later observed evidence only
 ```
@@ -108,7 +123,9 @@ See [research.md](research.md). Author schemas once, generate consumer types/sta
 
 The mock uses real HTTP, server-held sessions, environment-provided throwaway credentials, controlled clocks/scenarios, and no production import path. US2 shell tests may control responses; those controls belong only to tests and do not satisfy US3 cookie acceptance.
 
-The Phase 1 contract design is now specified in [HTTP operations](contracts/http.md), [event transport and recovery](contracts/events.md), and [validation/generation](contracts/validation.md). These are design documents for the future root executable baseline; they do not claim implemented schemas or services. Keep submitted user-text limits separate from assistant output validation, and permit compatible additive response fields while rejecting unauthorized mutation fields.
+The Phase 1 design is specified in [HTTP operations](contracts/http.md), [event transport and recovery](contracts/events.md), [validation/generation](contracts/validation.md), and [frontend UI composition](contracts/ui.md). UI view models derive from generated wire entities and client-only state; they do not create another network contract. These documents describe future implementation, not implemented schemas or services. Keep submitted user-text limits separate from assistant output validation, and permit compatible additive response fields while rejecting unauthorized mutation fields.
+
+The conversation store owns canonical saved metadata/messages. The model store owns the account catalog and selection intent, deriving saved selection from canonical metadata. The pure turn reducer owns ordered message/run transitions; submission and run controllers coordinate effects through it rather than maintaining separate writable transcripts. Session/view generations guard every late response, including an old request's 401 after another account has signed in. See [client state](data-model.md#client-only-state-and-ownership).
 
 ## Delivery and validation boundaries
 
@@ -135,4 +152,4 @@ This resolves the local design path without private infrastructure. B01–B05 an
 
 No constitutional violations. Contract tooling and the HTTP mock validate the specified boundary; no extra production BFF, state framework, or agent/RAG capability is introduced.
 
-The post-design gate includes the expanded operation/event models and command lifecycle. It passes at design level because all work retains the same service boundaries, required controls, and evidence distinctions. Backend availability and review approval remain separate live/reviewer gates.
+The post-design gate includes the selected 70-task delivery sequence, UI composition/client-state ownership, operation/event models, and command lifecycle. It passes at design level because the same service boundaries, required controls, and evidence distinctions are preserved. This does not evaluate reviewer-owned checklists or resolve unprovided backend evidence.

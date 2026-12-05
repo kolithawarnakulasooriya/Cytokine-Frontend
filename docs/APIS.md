@@ -1,6 +1,6 @@
 # Cytokine Browser API Contracts
 
-Status: proposed v0.1 contract, 2026-12-04. These endpoints are requirements for the Cytokine application BFF and local mock; they are not verified existing services. [Architecture](Architecture.md) defines service ownership. Keep the frontend and backend contract implementations synchronized.
+Status: executable provisional baseline `0.1.0-provisional.1`, 2026-12-05. All 14 routes and six event variants are implemented by the local HTTP mock and consumed by generated frontend validators/types. Actual BFF agreement and live conformance remain pending. See [contract workflow](CONTRACT_WORKFLOW.md) and [Architecture](Architecture.md).
 
 ## 1. Reference mapping and transport
 
@@ -17,22 +17,22 @@ The inspected OpenWebUI frontend uses `/api/v1/auths/signin`, `/api/v1/auths/`, 
 
 All paths in this table are relative to `/api/v1`. In v0.1, resource access is owner-only; membership-based access is reserved for a later sharing contract.
 
-| Method | Path | Access | Success | Purpose |
-| --- | --- | --- | --- | --- |
-| GET | `/auth/csrf` | Anonymous or authenticated | 200 | Establish pre-login context if needed; return a CSRF token |
-| POST | `/auth/login` | Pre-login CSRF context | 200 | Authenticate username/password and rotate the session |
-| GET | `/auth/session` | Authenticated | 200 | Restore user identity, expiry, and CSRF token |
-| POST | `/auth/logout` | Session + CSRF when present | 204 | Revoke the current session and expire its cookie |
-| GET | `/models` | Authenticated | 200 | List authorized, browser-usable models |
-| GET | `/chats?limit=30&cursor=...&q=...` | Authenticated | 200 | Paginated title search and chat history |
-| POST | `/chats` | Authenticated + CSRF | 201 | Create a saved conversation |
-| GET | `/chats/{chat_id}` | Owner | 200 | Retrieve chat metadata and active run ID |
-| PATCH | `/chats/{chat_id}` | Owner + CSRF | 200 | Change the model for future turns |
-| GET | `/chats/{chat_id}/messages?limit=50&before=...` | Owner | 200 | Retrieve the latest or older message page |
-| POST | `/chats/{chat_id}/messages` | Owner + CSRF | 202 | Persist a turn and schedule generation |
-| GET | `/runs/{run_id}` | Owner | 200 | Retrieve authoritative run status |
-| GET | `/runs/{run_id}/events?after=0` | Owner | 200 stream | Subscribe/replay SSE events |
-| POST | `/runs/{run_id}/cancel` | Owner + CSRF | 202 | Request cancellation or return an existing terminal result |
+| Method | Path                                            | Access                      | Success    | Purpose                                                    |
+| ------ | ----------------------------------------------- | --------------------------- | ---------- | ---------------------------------------------------------- |
+| GET    | `/auth/csrf`                                    | Anonymous or authenticated  | 200        | Establish pre-login context if needed; return a CSRF token |
+| POST   | `/auth/login`                                   | Pre-login CSRF context      | 200        | Authenticate username/password and rotate the session      |
+| GET    | `/auth/session`                                 | Authenticated               | 200        | Restore user identity, expiry, and CSRF token              |
+| POST   | `/auth/logout`                                  | Session + CSRF when present | 204        | Revoke the current session and expire its cookie           |
+| GET    | `/models`                                       | Authenticated               | 200        | List authorized, browser-usable models                     |
+| GET    | `/chats?limit=30&cursor=...&q=...`              | Authenticated               | 200        | Paginated title search and chat history                    |
+| POST   | `/chats`                                        | Authenticated + CSRF        | 201        | Create a saved conversation                                |
+| GET    | `/chats/{chat_id}`                              | Owner                       | 200        | Retrieve chat metadata and active run ID                   |
+| PATCH  | `/chats/{chat_id}`                              | Owner + CSRF                | 200        | Change the model for future turns                          |
+| GET    | `/chats/{chat_id}/messages?limit=50&before=...` | Owner                       | 200        | Retrieve the latest or older message page                  |
+| POST   | `/chats/{chat_id}/messages`                     | Owner + CSRF                | 202        | Persist a turn and schedule generation                     |
+| GET    | `/runs/{run_id}`                                | Owner                       | 200        | Retrieve authoritative run status                          |
+| GET    | `/runs/{run_id}/events?after=0`                 | Owner                       | 200 stream | Subscribe/replay SSE events                                |
+| POST   | `/runs/{run_id}/cancel`                         | Owner + CSRF                | 202        | Request cancellation or return an existing terminal result |
 
 Signup, password reset, chat sharing, archive/delete/rename, file upload, retrieval, and approvals are outside v0.1. They must not appear as working UI controls.
 
@@ -134,16 +134,16 @@ The list response is `{ "items": [<chat metadata>], "next_cursor": null }`. `lim
 
 Canonical message fields:
 
-| Field | Meaning |
-| --- | --- |
-| `id`, `chat_id`, `sequence` | Stable identity and server-assigned order within a chat |
-| `client_message_id` | Client-generated UUID for user-message reconciliation; null on assistant messages |
-| `role` | `user` or `assistant` in the v0.1 browser contract |
-| `content` | Plain text or constrained Markdown; never trusted executable HTML |
-| `status` | `pending`, `streaming`, `complete`, `failed`, or `cancelled`; user messages are `complete` after acceptance |
-| `model_id`, `run_id` | Pinned generation metadata on assistant messages; null on user messages |
-| `last_event_seq` | Assistant snapshot watermark: all events through this sequence are reflected in its content/status; null on user messages |
-| `created_at`, `updated_at` | UTC timestamps |
+| Field                       | Meaning                                                                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `id`, `chat_id`, `sequence` | Stable identity and server-assigned order within a chat                                                                   |
+| `client_message_id`         | Client-generated UUID for user-message reconciliation; null on assistant messages                                         |
+| `role`                      | `user` or `assistant` in the v0.1 browser contract                                                                        |
+| `content`                   | Plain text or constrained Markdown; never trusted executable HTML                                                         |
+| `status`                    | `pending`, `streaming`, `complete`, `failed`, or `cancelled`; user messages are `complete` after acceptance               |
+| `model_id`, `run_id`        | Pinned generation metadata on assistant messages; null on user messages                                                   |
+| `last_event_seq`            | Assistant snapshot watermark: all events through this sequence are reflected in its content/status; null on user messages |
+| `created_at`, `updated_at`  | UTC timestamps                                                                                                            |
 
 Internal system prompts/tool messages are not exposed as user-editable conversation messages.
 
@@ -224,14 +224,14 @@ data: {"run_id":"run-01","seq":4,"type":"run.completed","message_id":"msg-02","c
 
 Each event has the common `run_id`, integer `seq`, and `type` envelope. SSE `id` equals `seq`; `event` equals `type`. Sequences are strictly increasing and contiguous within one run. Persist each event, its materialized message/run changes, and the assistant message's `last_event_seq` watermark atomically before publishing. This includes non-text and terminal events; a new placeholder starts at watermark zero.
 
-| Event | Additional fields | Client behavior |
-| --- | --- | --- |
-| `run.started` | None | Display generating state |
-| `message.delta` | `message_id`, `delta` string | Append once to the matching assistant message |
-| `message.completed` | `message_id`, full `content` | Replace accumulated text with committed content |
-| `run.completed` | `message_id`, `chat_version` | Mark terminal; reconcile chat/message snapshots |
-| `run.failed` | `message_id`, `error: { code, message }` | Preserve partial text; show failure; reconcile snapshots |
-| `run.cancelled` | `message_id`, `chat_version` | Preserve partial text and mark cancelled; reconcile snapshots |
+| Event               | Additional fields                        | Client behavior                                               |
+| ------------------- | ---------------------------------------- | ------------------------------------------------------------- |
+| `run.started`       | None                                     | Display generating state                                      |
+| `message.delta`     | `message_id`, `delta` string             | Append once to the matching assistant message                 |
+| `message.completed` | `message_id`, full `content`             | Replace accumulated text with committed content               |
+| `run.completed`     | `message_id`, `chat_version`             | Mark terminal; reconcile chat/message snapshots               |
+| `run.failed`        | `message_id`, `error: { code, message }` | Preserve partial text; show failure; reconcile snapshots      |
+| `run.cancelled`     | `message_id`, `chat_version`             | Preserve partial text and mark cancelled; reconcile snapshots |
 
 For a cancelled/failed run, its assistant message must be persisted with matching terminal status before the terminal event is emitted. Completion persists the full assistant content before `message.completed` and commits terminal run status before `run.completed`. Emit exactly one terminal run outcome. A terminal snapshot remains authoritative if its last event could not be observed.
 
@@ -265,17 +265,17 @@ Implement incremental UTF-8 decoding, CRLF/LF handling, multiline `data`, commen
 }
 ```
 
-| HTTP | Representative codes | Required behavior |
-| --- | --- | --- |
-| 400 | `INVALID_REQUEST`, `INVALID_EVENT_CURSOR` | Show a safe validation/protocol error |
-| 401 | `AUTH_REQUIRED`, `INVALID_CREDENTIALS`, `SESSION_EXPIRED` | Sign-in errors stay on the form; protected-data failures clear session state |
-| 403 | `CSRF_INVALID`, `MODEL_FORBIDDEN` | Refresh CSRF or explain denied action; do not auto-repeat mutations |
-| 404 | `RESOURCE_NOT_FOUND` | Show unavailable chat/run without exposing other users' data |
-| 409 | `RUN_ACTIVE`, `CHAT_VERSION_CONFLICT`, `IDEMPOTENCY_CONFLICT` | Reconcile state; require an intentional retry |
-| 410 | `EVENTS_EXPIRED` | Recover from snapshots |
-| 422 | `VALIDATION_ERROR`, `CONTEXT_LIMIT` | Preserve draft and show actionable input/context feedback |
-| 429 | `RATE_LIMITED` | Honor `Retry-After`; prevent rapid repeat submissions |
-| 502/503 | `INFERENCE_UNAVAILABLE`, `MODEL_UNAVAILABLE`, `SERVICE_UNAVAILABLE` | Preserve state and expose a retry action |
+| HTTP    | Representative codes                                                | Required behavior                                                            |
+| ------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 400     | `INVALID_REQUEST`, `INVALID_EVENT_CURSOR`                           | Show a safe validation/protocol error                                        |
+| 401     | `AUTH_REQUIRED`, `INVALID_CREDENTIALS`, `SESSION_EXPIRED`           | Sign-in errors stay on the form; protected-data failures clear session state |
+| 403     | `CSRF_INVALID`, `MODEL_FORBIDDEN`                                   | Refresh CSRF or explain denied action; do not auto-repeat mutations          |
+| 404     | `RESOURCE_NOT_FOUND`                                                | Show unavailable chat/run without exposing other users' data                 |
+| 409     | `RUN_ACTIVE`, `CHAT_VERSION_CONFLICT`, `IDEMPOTENCY_CONFLICT`       | Reconcile state; require an intentional retry                                |
+| 410     | `EVENTS_EXPIRED`                                                    | Recover from snapshots                                                       |
+| 422     | `VALIDATION_ERROR`, `CONTEXT_LIMIT`                                 | Preserve draft and show actionable input/context feedback                    |
+| 429     | `RATE_LIMITED`                                                      | Honor `Retry-After`; prevent rapid repeat submissions                        |
+| 502/503 | `INFERENCE_UNAVAILABLE`, `MODEL_UNAVAILABLE`, `SERVICE_UNAVAILABLE` | Preserve state and expose a retry action                                     |
 
 Before SSE headers are sent, failures use HTTP JSON. After streaming begins, generation failures use durable `run.failed` events; an expired subscriber is disconnected. Avoid leaking provider responses, stack traces, credentials, or prompts in error bodies. Login failures use a generic message regardless of account existence.
 

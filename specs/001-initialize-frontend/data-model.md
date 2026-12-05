@@ -86,6 +86,25 @@ For a turn: authenticate/authorize the user and chat → find a scoped idempoten
 
 Compare parsed request values deterministically: object member order and JSON transport whitespace are irrelevant; string content, array order, selected model, expected version, and client identity are significant. Auth/CSRF/request-ID headers are not body identity. Keep separate create-chat and submit-turn keys. If chat creation succeeded but a turn failed, retain that chat and retry only the intended turn rather than create another chat. Replayed acknowledgment metadata may be historical; merge by IDs and refetch current snapshots rather than replace a newer version.
 
+## Client-only state and ownership
+
+The selected frontend stories derive views from the canonical representations above. The following state remains private in browser memory and never becomes a new request field, authentication credential, or persistent transcript cache. These responsibilities refine the existing task modules; they introduce no new controller layer.
+
+| Client concern | Owner and identity | Rule |
+| --- | --- | --- |
+| Authenticated lifecycle | `session-store.ts` / `session-lifecycle.ts`; current account lifecycle generation | Tag reads/actions with their originating generation. Identity reset invalidates old success/error/401 results before they can affect a new account |
+| Active view | Route composition and `conversation-store.ts`; generation plus saved chat ID or local unsaved-view identity | A fresh New chat action creates a fresh local identity even at `/`. A late creation acknowledgment cannot steal another active view |
+| Canonical saved state | `conversation-store.ts`; account + chat, then message/run IDs | Own saved chat version/model and message snapshots. Reject obsolete versions/watermarks unless a deliberate coordinated resynchronization replaces the base and observer together |
+| Catalog and selection intent | `model-store.ts`; account catalog and current view | Derive saved selection from canonical chat metadata. Hold unsaved/pending choice separately and block Send until a saved-model mutation is resolved |
+| Draft and pending action | `submission-controller.ts`; account + originating view/action | Keep text and separate create/turn identities in memory. Optimistic rows are client records reconciled with accepted IDs; they are not canonical pending `UserMessage` values |
+| Applied turn state | `turn-state.ts` pure transitions over conversation-store state; chat + run + assistant message | One materialized state and applied contiguous cursor; the reducer returns the next state while effects/controllers do not append separate transcript copies |
+| Observation effects | `run-controller.ts`; account/view/run subscription generation | Own reader, reconnect/poll timers, and cancellation request effects; read/dispatch reducer state rather than advancing a competing cursor |
+| Reading position | `scroll-controller.ts`; transcript/view identity | Follow latest only when enabled; preserve reading position during older-page prepends and manual reading, releasing scheduled effects when the view detaches |
+
+Route change aborts obsolete reads/readers and timers while accepted server work continues. Expiry, confirmed logout, or identity replacement additionally clears all previous-account maps, drafts, pending actions, catalog data, and CSRF. Full page reload does not promise persistence of unsent drafts or retry bodies; it recovers **accepted** work from saved server state without automatic resubmission.
+
+If a new-chat acknowledgment arrives after navigation, transfer the originating draft/action to its saved chat identity and canonical address, update eligible history, and keep the current location. Replace the address only when that originating view remains active. This retains the saved-identity-before-turn invariant without applying stale navigation.
+
 ## Errors and evidence
 
 `ApiError`: `error.code`, safe `message`, `request_id`, `retryable`. Pre-stream failures use HTTP JSON; generation failures after headers use `run.failed`. Neither exposes provider secrets or stack traces.

@@ -1,0 +1,7 @@
+{
+  "scope": "Unconfigured prerequisite guard only; no live network request attempted",
+  "expected_nonzero_exit": true,
+  "observed_exit": 1,
+  "explicit_blocked_message": true,
+  "live_acceptance": "not executed; blocked"
+}

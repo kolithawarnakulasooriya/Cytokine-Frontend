@@ -2,13 +2,15 @@
 
 Status: future run guide, reviewed 2026-12-05. Commands become available when their tasks are implemented. None has been run successfully as part of planning.
 
+**Selected scope**: [First iteration: frontend delivery](tasks.md#selected-scope), T024–T093, after the retained T001–T023 prerequisites. **Frontend MVP**: US2 working template; the five selected stories retain their existing US2–US6 IDs.
+
 ## Prerequisites
 
 Use Setup's exact Node/npm versions and lockfile. Set throwaway mock credentials in an untracked environment file using names from the future `.env.example`. Do not use provider keys or real accounts in demo fixtures. Real-service mode requires a separately configured BFF.
 
 Setup records the engine/peer compatibility table before installing a candidate combination. Use the installed test runners after their configuration exists; authoring browser tests before UI implementation does not make a missing browser host meaningful failure evidence. Start the applicable host before validating behavior.
 
-## Contract MVP: US1
+## Prerequisite validation: US1
 
 After Setup/Foundation and US1:
 
@@ -49,6 +51,19 @@ For real-service development, set `CYTOKINE_BFF_ORIGIN` only in Vite's developme
 
 Run auth observations with actual HTTP cookies after US3, and full saved transcript/model restoration after US4–US5. A shell-only US2 checkpoint cannot claim those later increments are complete.
 
+### Frontend integration scenarios
+
+After the relevant stories exist, use the existing mock fixtures and browser journeys to validate [UI composition](contracts/ui.md):
+
+1. Open chat A, move to B while A's read/generation is pending, then return to A. The current view remains correct, stale content never replaces B, and A resumes observation without cancellation or another turn.
+2. Start a new unsaved conversation, then change views before creation/submission is acknowledged. The accepted chat retains its originating action, appears in eligible history, and does not force navigation back. A fresh New chat view at `/` has a different local identity.
+3. Keep different drafts/model choices in two saved chats and switch between them. Canonical saved selection and pending choice are distinct; an unresolved model change blocks sending in its own chat without corrupting the other one.
+4. Switch accounts while old reads, acknowledgments, or a delayed 401 are pending. The new account retains its own identity and private view; every previous-generation result is ignored and previous private maps/drafts are cleared.
+5. Receive a newer delta before an older snapshot arrives. Ordinary hydration must not regress the applied content/watermark; deliberate recovery resets the snapshot and observation cursor together and introduces no duplicate text.
+6. Refresh after a turn is accepted while the mock process remains running. Recover stored messages/model/run without resubmission. Do not treat memory-only unsent draft recovery or a reset mock process as promised durability.
+
+Record observed results only after those journeys run. Tests/control fixtures remain outside production and do not grant private-service access.
+
 ## Automated checks
 
 After implementation:
@@ -69,6 +84,8 @@ Required tests cannot pass when absent; API/stream/state coverage reaches 80% st
 Record the baseline and exact build/toolchain with each observed result. The two-second shell and 100-ms pending/delta targets use a recorded browser/hardware/workload profile; store service queue/generation timings separately. Write no passing evidence before the command and scenario actually complete.
 
 ## Live validation
+
+A complete local demonstration can establish US2–US6 and T084–T088 evidence after its prerequisites. Actual-service tasks T089–T090 remain pending until configured access and permitted owner coordination exist; T091–T093 cannot claim live v0.1 acceptance from local results alone. Reviewer-owned release-checklist decisions remain independent of these implementation observations.
 
 Use the actual BFF/inference route and two configured test accounts. Verify HTTPS cookies/CSRF, foreign resource/model rejection, unchanged lost-response retry, unbuffered SSE, timeouts/cancellation races, and accepted-run recovery after an owner-coordinated restart.
 

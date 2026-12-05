@@ -1,0 +1,13 @@
+{
+  "conditions": "Warm local Vite development server; loopback HTTP mock; one Chromium tab; 38+ seeded conversations; first animation frame after DOM feedback; model delay excluded",
+  "shell_ready_ms": 189,
+  "pending_render_ms": 1.5,
+  "delta_render_ms": 15.899999976158142,
+  "browser": "159.0.8154.6",
+  "machine": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M1",
+    "memory_gib": 8
+  }
+}

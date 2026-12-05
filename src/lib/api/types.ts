@@ -1,0 +1,15 @@
+import type { components } from './generated/contracts';
+type Schemas = components['schemas'];
+export type User = Schemas['User'];
+export type SessionView = Schemas['SessionView'];
+export type Chat = Schemas['Chat'];
+export type Message = Schemas['Message'];
+export type Model = Schemas['Model'];
+export type ModelCatalog = Schemas['ModelCatalog'];
+export type Run = Schemas['Run'];
+export type RunEvent = Schemas['RunEvent'];
+export type AcceptedTurn = Schemas['AcceptedTurn'];
+export type SubmitTurnRequest = Schemas['SubmitTurnRequest'];
+export type ApiErrorBody = Schemas['ApiError'];
+export type ChatPage = Schemas['ChatPage'];
+export type MessagePage = Schemas['MessagePage'];

@@ -2,26 +2,49 @@
 
 ## Scope & Required Reading
 
-Build Cytokine's independent, OpenWebUI-inspired frontend. Read [PRD](docs/PRD.md), [Architecture](docs/Architecture.md), [API contracts](docs/APIS.md), and [Codex guide](docs/CODEX_GUIDE.md) before implementation. Select work from [TASKS](docs/TASKS.md); use [RELEASE](docs/RELEASE.md) for delivery.
-
-This repository currently contains documentation only. Planned directories, dependencies, scripts, and APIs are not implemented. Keep this distinction explicit when reporting progress. Maintain this canonical filename, `AGENTS.md`.
+Build Cytokine's independent, OpenWebUI-inspired frontend. Read [PRD](docs/PRD.md),
+[Architecture](docs/Architecture.md), [API contracts](docs/APIS.md), and
+[Codex guide](docs/CODEX_GUIDE.md). Select work from [TASKS](docs/TASKS.md) and record
+acceptance evidence. The current application is a local mock-backed demo; live BFF,
+inference, HTTPS, and durability acceptance remain pending. Keep this canonical filename.
 
 ## Project Structure & Module Organization
 
-The target stack is Svelte, SvelteKit, TypeScript, and Tailwind CSS. Use `src/routes/` for pages, `src/lib/features/` for auth/chat/model behavior, `src/lib/components/` for shared UI, and `src/lib/api/` for typed HTTP and streaming adapters. Use SvelteKit's `static/` for public assets, colocate unit tests, and place browser tests in `tests/e2e/`. Keep the development HTTP backend in `mocks/server/`.
+Use `src/routes/` for SvelteKit pages, `src/lib/features/` for auth/chat/model stores and
+controllers, `src/lib/components/` for shared UI, and `src/lib/api/` for HTTP/stream adapters.
+Public assets belong in `static/`; development server code in `mocks/server/`.
+Colocate `*.test.ts` unit/component tests; place Playwright `*.spec.ts` journeys in
+`tests/e2e/`. Executable schemas/examples live in `contracts/`. Never edit generated
+`src/lib/api/generated/` files by hand.
 
-The application BFF is a separate service. Keep inference credentials, session validation, persistence, and agent execution there. Treat the local OpenWebUI checkout as a read-only reference; implement Cytokine components independently.
+The application BFF owns sessions, persistence, authorization, and inference credentials.
+Treat the OpenWebUI checkout as a read-only reference; implement components independently.
 
 ## Build, Test, and Development Commands
 
-Task T01 must introduce npm scripts and a lockfile. Planned commands: `npm ci`, `npm run dev:mock`, `npm run dev`, `npm run check`, `npm run lint`, `npm run format:check`, `npm run test:unit`, `npm run test:e2e`, and `npm run build`. Their intended behavior is defined in [CODEX_GUIDE](docs/CODEX_GUIDE.md). Do not report them as available until verified.
+Use Node 22.19.0 and npm 11.12.0. Run `npm ci`, copy `.env.example` to `.env.local`, and
+supply a throwaway password before `npm run dev:mock`. Real development uses
+`CYTOKINE_BFF_ORIGIN` and `npm run dev`.
+
+Run `npm run check`, `lint`, `format:check`, `test:coverage`, `test:e2e`, and `build`
+using the `npm run` prefix for each. Run `test:host` after building. Contract changes
+require `contracts:check`, `contracts:generate`, `contracts:check-generated`, and
+`contracts:compat`. See [README](README.md) for full commands.
 
 ## Coding Style & Naming Conventions
 
-Use two-space indentation, single quotes, strict TypeScript, and formatter-controlled output. Name Svelte components `PascalCase.svelte`, TypeScript modules `kebab-case.ts`, and functions/variables `camelCase`. Keep wire-format `snake_case` at API boundaries. Configure ESLint and Prettier during scaffolding.
+Use two-space indentation, single quotes, strict TypeScript, ESLint, and Prettier.
+Name components `PascalCase.svelte`, modules `kebab-case.ts`, and functions/variables
+`camelCase`. Preserve wire-format `snake_case` at API boundaries. SvelteKit 3 configuration
+belongs in `vite.config.ts`; use the `#lib/` imports with explicit file extensions.
 
-## Testing & Delivery
+## Testing & Pull Requests
 
-Use Vitest/Testing Library for behavior tests and Playwright for user journeys. Name tests `*.test.ts` and `*.spec.ts`, respectively. Cover session expiry, ownership failures, stream interruption, duplicate submissions, and model selection. Mark tasks complete only with acceptance evidence.
+Use Vitest/Testing Library and Playwright. Maintain at least 80% statement/branch coverage
+across API/stream/state code and test expiry, ownership, stale replies, uncertain submissions,
+and stream recovery. Mock results do not establish live service acceptance.
 
-Use Conventional Commits, such as `feat(chat): stream responses`; this is a new convention, not inferred history. PRs must reference task IDs, describe behavior, list checks, and include screenshots for UI changes. Update affected contracts with implementation changes. Never store authentication tokens in browser storage or expose secrets through public configuration.
+Use Conventional Commits, e.g. `feat(chat): stream responses`; this is an adopted convention,
+not inferred history. PRs reference task IDs, explain behavior, list observed checks and
+limitations, and include UI screenshots. Preserve reviewer-owned checklist markers.
+Never persist passwords, authentication tokens, or transcripts in browser storage.

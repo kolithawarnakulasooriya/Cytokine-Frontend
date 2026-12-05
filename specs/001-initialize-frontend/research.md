@@ -2,6 +2,14 @@
 
 Status: planning decisions, reviewed 2026-12-05. Existing repository documents and constitution v1.0.0 supply the product decisions. Primary documentation was checked for the schema/tooling details below; no private service was contacted and no dependency was installed.
 
+## Selected frontend delivery
+
+**Decision**: Scope this planning pass to roadmap §3: US2–US6 and T024–T093, 70 frontend-delivery tasks. Retain T001–T023 as the 23-task prerequisite track, including US1's contract milestone. Use US2's working template as the selected frontend MVP, then auth → history → models → turns → local quality → live acceptance.
+
+**Rationale**: The user's selected section names the five frontend capabilities and their T06/T07 validation/candidate work. It does not remove the contract dependency, imply a completed baseline, or authorize backend/infrastructure implementation. Existing task/story IDs and checkbox states remain valid.
+
+**Alternatives considered**: Renumbering the frontend as US1–US5 would conflict with the feature spec and existing references. Treating contract delivery as the selected product MVP would obscure the requested working frontend. Dropping actual-service evidence would change the release definition.
+
 ## Static frontend and separate BFF
 
 **Decision**: Retain SvelteKit static SPA rendering, relative `/api/v1` calls, and the prescribed feature paths. Configure a dedicated fallback document and test deep links/API routing separately.
@@ -83,3 +91,11 @@ Status: planning decisions, reviewed 2026-12-05. Existing repository documents a
 **Rationale**: These clarify the existing APIS agreement rather than introduce new capabilities or routes. The previous summary wording must not create a smaller assistant-output limit or imply that only terminal event frames are retained.
 
 **Alternatives considered**: Applying submission limits to all messages can reject valid output. Combining browser disconnection with server failure can duplicate work or falsely complete an answer.
+
+## Frontend composition and single ownership
+
+**Decision**: Define [UI composition](contracts/ui.md) alongside HTTP/events. Keep generated wire DTOs separate from client-only view state. Use the conversation store for canonical metadata/messages, model store for catalog/selection intent, submission controller for immutable pending actions, pure reducer for turn transitions, and run controller for subscription effects.
+
+**Rationale**: Two writable versions of a chat model/transcript or competing owners of a replay cursor make late responses and retries unsafe. An account lifecycle generation and active view identity let existing controllers discard obsolete results, including an old account's delayed 401. New-chat promotion establishes a saved identity without forcing navigation back from another view.
+
+**Alternatives considered**: Adding a new controller layer or wire fields is unnecessary. Using only the current pathname cannot distinguish two unsaved views at `/`, and keeping private maps across account changes risks stale content. Automatically repeating uncertain mutations after a full reload conflicts with the accepted-work recovery policy.

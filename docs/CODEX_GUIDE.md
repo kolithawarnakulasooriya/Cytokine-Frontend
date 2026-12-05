@@ -1,6 +1,6 @@
 # Codex Implementation Guide
 
-Status: implementation instructions for the proposed v0.1 application, 2026-12-04. The repository currently has documentation only; commands and directories below are targets to introduce, not existing tooling.
+Status: local implementation guide, 2026-12-05. The five frontend capabilities and mock HTTP service are available. Use [README](../README.md) for exact startup instructions and [validation](../specs/001-initialize-frontend/validation/acceptance.md) for observed checks; live acceptance remains blocked on service access.
 
 ## 1. Read and establish context
 
@@ -25,22 +25,22 @@ Commit small coherent changes by task. Use task IDs in descriptions and leave un
 
 T01 must choose supported compatible Svelte/SvelteKit, Vite, Node, TypeScript, and test versions; record exact versions in `package.json`, the lockfile, and a Node-version file. Use one package manager, npm, for this repository. Configure strict TypeScript, ESLint, Prettier, Vitest/Testing Library, and Playwright.
 
-| Planned command | Required behavior |
-| --- | --- |
-| `npm ci` | Install the committed dependency graph from the lockfile |
-| `npm run dev:mock` | Start Vite and the local HTTP BFF together, with a visible demo indicator |
-| `npm run dev` | Start Vite against the configured real development BFF; fail clearly if configuration is absent |
-| `npm run check` | Generate required SvelteKit types and run TypeScript/Svelte checks |
-| `npm run lint` | Run ESLint without modifying files; fail on errors |
-| `npm run format:check` | Check Prettier formatting without rewriting files |
-| `npm run format` | Apply Prettier formatting intentionally |
-| `npm run test:unit` | Run Vitest once and fail if required tests are absent |
-| `npm run test:coverage` | Run unit coverage for API, event parsing, and state transitions |
-| `npm run test:e2e` | Run Playwright against a controlled app + HTTP mock setup |
-| `npm run build` | Type-compatible production static build, excluding mock server/fixtures |
-| `npm run preview` | Serve the built frontend for local inspection; not a production server |
+| Available local command | Required behavior                                                                               |
+| ----------------------- | ----------------------------------------------------------------------------------------------- |
+| `npm ci`                | Install the locked dependency graph from the lockfile                                           |
+| `npm run dev:mock`      | Start Vite and the local HTTP BFF together, with a visible demo indicator                       |
+| `npm run dev`           | Start Vite against the configured real development BFF; fail clearly if configuration is absent |
+| `npm run check`         | Generate required SvelteKit types and run TypeScript/Svelte checks                              |
+| `npm run lint`          | Run ESLint without modifying files; fail on errors                                              |
+| `npm run format:check`  | Check Prettier formatting without rewriting files                                               |
+| `npm run format`        | Apply Prettier formatting intentionally                                                         |
+| `npm run test:unit`     | Run Vitest once and fail if required tests are absent                                           |
+| `npm run test:coverage` | Run unit coverage for API, event parsing, and state transitions                                 |
+| `npm run test:e2e`      | Run Playwright against a controlled app + HTTP mock setup                                       |
+| `npm run build`         | Type-compatible production static build, excluding mock server/fixtures                         |
+| `npm run preview`       | Serve the built frontend for local inspection; not a production server                          |
 
-Playwright browser binaries must be installed as a separate documented setup step, for example `npx playwright install chromium`. The eventual package scripts and verified README instructions must agree with this table. Do not inherit OpenWebUI's `--passWithNoTests` behavior for required checks.
+Playwright browser binaries must be installed as a separate documented setup step, for example `npx playwright install chromium`. The package scripts and README agree with this table. `npm run test:host` verifies the existing static build; contract checks use `contracts:check`, `contracts:check-generated`, and `contracts:compat`. Do not inherit OpenWebUI's `--passWithNoTests` behavior for required checks.
 
 ## 4. Local backend and configuration
 
@@ -75,3 +75,9 @@ For an implementation change, run relevant checks from the command table. When p
 The target coverage gate is at least 80% statement and branch coverage for API/stream/state modules, with no numeric threshold for presentation-only components. Coverage does not replace the listed critical journeys.
 
 Report changed behavior, task IDs, commands actually run, results, and unresolved backend dependencies. Update TASKS only when its acceptance criteria are met. Describe the deliverable accurately as documentation, a mock-backed template, or a live integrated release.
+
+## 8. Implemented toolchain and local acceptance
+
+The pinned application uses SvelteKit 3.5.0, Svelte 5.60.2, TypeScript 6.0.3, Vite 8.4.1, and adapter-static 4.0.1. Kit configuration is embedded in `vite.config.ts`; do not introduce a legacy `svelte.config.js`. Use `#lib/` imports with explicit `.ts`/`.svelte` extensions. A private workspace isolates the TypeScript 5 OpenAPI generator.
+
+All private state is account-scoped and in memory. Faults are configured through `CYTOKINE_MOCK_SCENARIO`, never HTTP control routes. Production output has no mock service or credentials; a real BFF is still required. Live test commands require explicitly configured throwaway accounts and an authorized operator; they are excluded from the local CI suite.

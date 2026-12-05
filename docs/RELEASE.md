@@ -1,6 +1,6 @@
 # Cytokine Frontend Release Guide
 
-Status: proposed process, 2026-12-04. There is no application build, CI pipeline, release artifact, or deployment in this repository yet. **v0.1.0 is a target, not an issued release.**
+Status: local demo source and production static build available, 2026-12-05. Local CI configuration and evidence are recorded; GitHub CI, live services, deployment, and rollback validation have not run. **v0.1.0 remains a target, not an issued release.** See the [candidate record](../specs/001-initialize-frontend/validation/release-candidate.md).
 
 ## 1. Release scope and labels
 
@@ -8,7 +8,7 @@ v0.1.0 delivers the five capabilities in [PRD](PRD.md): a working frontend templ
 
 Use distinct delivery labels:
 
-- **Documentation baseline:** architecture/product/contracts and tasks only; this is the current state.
+- **Documentation baseline:** architecture/product/contracts and tasks only; historical documentation stage.
 - **Mock-backed template/demo:** interactive frontend with a clearly identified development HTTP BFF. It does not establish production persistence, authorization, or inference integration.
 - **Live release candidate:** the frontend passes the required journeys against the actual application BFF/inference path through production-style routing.
 - **Released version:** a reviewed candidate has been deployed within the authorized release scope and its smoke checks pass.
@@ -21,12 +21,12 @@ Keep `/api/v1` changes backward-compatible within the supported release window. 
 
 ## 3. Required pre-release gates
 
-All items are pending until implementation and evidence exist.
+Release approval markers remain open; local evidence does not constitute live release approval.
 
 - [ ] T00–T06 and B00–B05 acceptance criteria in [TASKS](TASKS.md) are satisfied for live release; T07 packaging and validation use this checklist. Outstanding deferred work is clearly excluded.
 - [ ] Package/Node versions are pinned, lockfile committed, and setup instructions work from a clean checkout.
 - [ ] API/event schemas, generated types, mocks, and BFF behavior agree; no undocumented production endpoint assumptions remain.
-- [ ] Run the following planned checks after T01 implements them:
+- [ ] Run the following implemented checks, plus `contracts:check`, `contracts:check-generated`, `contracts:compat`, and `test:host` after the build:
 
   ```bash
   npm ci
@@ -93,3 +93,7 @@ Post-deployment smoke result:
 ```
 
 Do not prefill passing results. Complete this record only from observed checks and actual release actions.
+
+## 8. Local demo evidence
+
+The local source version is `0.1.0-dev.0`; the contract remains provisional. [Acceptance](../specs/001-initialize-frontend/validation/acceptance.md), [build identity](../specs/001-initialize-frontend/validation/build-artifact.json), and [live blockers](../specs/001-initialize-frontend/validation/live.md) record the observed boundary. Operational release and reviewer-owned requirements checklists remain unapproved. No deployment, service restart, commit, or release tag was performed.

@@ -1,6 +1,6 @@
 # Cytokine Frontend Product Requirements
 
-Status: proposed v0.1 scope, 2026-12-04. Implementation has not started. This PRD translates the requested first iteration into measurable behavior; [TASKS](TASKS.md) tracks delivery.
+Status: five-capability local demo implemented, 2026-12-05; live v0.1 acceptance is pending. This PRD defines the required behavior; [TASKS](TASKS.md) and the [evidence matrix](../specs/001-initialize-frontend/validation/acceptance.md) distinguish observed demo results from live obligations.
 
 ## 1. Product objective
 
@@ -10,13 +10,13 @@ The initial user is an authenticated Cytokine application user who wants to star
 
 ## 2. First iteration: required capabilities
 
-| ID | Capability | User outcome | Delivery task |
-| --- | --- | --- | --- |
-| FR-01 | Working frontend template | Start a runnable, responsive application with consistent navigation and UI states | T01 |
-| FR-02 | Username/password authentication using cookies | Sign in, refresh the page without losing a valid session, and sign out | T02 |
-| FR-03 | Chat list interface | Find and reopen saved conversations owned by the current user | T03 |
-| FR-04 | Chat interface | Submit text, watch the answer stream, stop generation, and recover from interruption | T04 |
-| FR-05 | Model selection | Choose an authorized available model and see which model answered each turn | T05 |
+| ID    | Capability                                     | User outcome                                                                         | Delivery task |
+| ----- | ---------------------------------------------- | ------------------------------------------------------------------------------------ | ------------- |
+| FR-01 | Working frontend template                      | Start a runnable, responsive application with consistent navigation and UI states    | T01           |
+| FR-02 | Username/password authentication using cookies | Sign in, refresh the page without losing a valid session, and sign out               | T02           |
+| FR-03 | Chat list interface                            | Find and reopen saved conversations owned by the current user                        | T03           |
+| FR-04 | Chat interface                                 | Submit text, watch the answer stream, stop generation, and recover from interruption | T04           |
+| FR-05 | Model selection                                | Choose an authorized available model and see which model answered each turn          | T05           |
 
 Support error handling, accessibility, and integration tests within these capabilities. An attractive static screen without functional state transitions does not satisfy the iteration.
 
@@ -90,17 +90,17 @@ Use restrained light/dark surfaces, clear typography, subtle separators, and con
 
 ## 5. Nonfunctional requirements
 
-| Area | v0.1 acceptance target |
-| --- | --- |
-| Accessibility | Keyboard-complete primary journeys, visible focus, labeled controls, managed drawer/dialog focus, readable contrast, and reduced-motion support; automated checks plus manual review |
-| Responsive UI | Verify 360px, 768px, and 1440px viewport widths; no page-wide overflow except contained code blocks |
-| Browsers | Playwright Chromium in CI; smoke-test supported current Chrome, Firefox, and Safari versions and record versions in release evidence |
-| Responsiveness | Pending UI appears within 100 ms of submit in local browser measurement; render a mock delta within 100 ms of receipt under the agreed test fixture |
-| Startup | Target usable mock-backed shell within two seconds on a recorded desktop test profile; publish measurement conditions |
-| Backend latency | Measure queue time and time to first token separately; set a production SLO after testing the actual inference deployment |
-| Reliability | Server persistence survives refresh/restart; enforce one active run per chat and idempotent submission |
-| Security | Cookie/CSRF controls, per-resource authorization, safe Markdown, no browser/provider secrets, and no-store private responses |
-| Privacy | Do not send prompts, transcripts, passwords, session IDs, or document text to analytics by default |
+| Area            | v0.1 acceptance target                                                                                                                                                               |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Accessibility   | Keyboard-complete primary journeys, visible focus, labeled controls, managed drawer/dialog focus, readable contrast, and reduced-motion support; automated checks plus manual review |
+| Responsive UI   | Verify 360px, 768px, and 1440px viewport widths; no page-wide overflow except contained code blocks                                                                                  |
+| Browsers        | Playwright Chromium in CI; smoke-test supported current Chrome, Firefox, and Safari versions and record versions in release evidence                                                 |
+| Responsiveness  | Pending UI appears within 100 ms of submit in local browser measurement; render a mock delta within 100 ms of receipt under the agreed test fixture                                  |
+| Startup         | Target usable mock-backed shell within two seconds on a recorded desktop test profile; publish measurement conditions                                                                |
+| Backend latency | Measure queue time and time to first token separately; set a production SLO after testing the actual inference deployment                                                            |
+| Reliability     | Server persistence survives refresh/restart; enforce one active run per chat and idempotent submission                                                                               |
+| Security        | Cookie/CSRF controls, per-resource authorization, safe Markdown, no browser/provider secrets, and no-store private responses                                                         |
+| Privacy         | Do not send prompts, transcripts, passwords, session IDs, or document text to analytics by default                                                                                   |
 
 These are proposed acceptance targets, not measured results or a claim of certified accessibility compliance.
 

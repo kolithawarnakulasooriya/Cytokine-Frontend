@@ -1,6 +1,6 @@
 # Cytokine Frontend Architecture
 
-Status: proposed implementation baseline, 2026-12-04. This repository contains documentation only. No application, mock server, API, or deployment described below has been implemented here.
+Status: local frontend and HTTP mock implemented, 2026-12-05. The production BFF, inference, durability, and hosting remain external dependencies. See [implementation evidence](../specs/001-initialize-frontend/validation/acceptance.md).
 
 ## 1. Architectural intent
 
@@ -12,18 +12,18 @@ Product scope is defined in [PRD](PRD.md), browser-facing contracts in [APIS](AP
 
 The inspected reference is `/Users/kolithawarnakulasooriya/Projects/open-webui`, clean working tree at commit `0666e59d26a4d056e0bacee41742486badd71cf8`. Its `package.json` declares application version `0.13.4`. These observations describe that checkout, rather than a claim about the latest upstream release.
 
-| Observed source | Finding | Cytokine decision |
-| --- | --- | --- |
-| `package.json`, `svelte.config.js`, `src/routes/+layout.js` | Svelte/SvelteKit, TypeScript, Vite, Tailwind; static adapter and browser-only rendering | Use the same framework family and a static SPA with a separate BFF |
-| `src/routes/(app)/+layout.svelte`, `(app)/+page.svelte`, `(app)/c/[id]/+page.svelte` | Shared layout owns substantial chat/tab behavior; chat pages are thin | Keep route components thin; place a single active conversation controller in the chat feature |
-| `src/lib/components/layout/Sidebar.svelte`, `src/lib/stores/chatList.ts` | Persistent navigation; paginated list with deduplication and request-generation guards | Retain sidebar interaction and guard stale list responses; defer folders, pins, and tabs |
-| `src/routes/auth/+page.svelte`, `src/lib/apis/auths/index.ts` | Standard sign-in posts email/password with credentials; bearer tokens are also stored in `localStorage` | Implement username/password and a server-managed HttpOnly session cookie |
-| `src/lib/apis/index.ts`, `src/lib/components/chat/ModelSelector.svelte` | Model catalog, permissions, defaults, and optional multi-model comparison | Use a server-filtered catalog and one selected model per turn |
-| `src/lib/components/chat/Chat.svelte`, `src/lib/apis/openai/index.ts` | Large coordinator combines history, tools, completion requests, persistence, and task controls | Split transport, state transitions, and presentation into small modules |
-| `src/lib/apis/streaming/index.ts`, `src/routes/+layout.svelte` | Both OpenAI-style SSE parsing and Socket.IO event infrastructure exist | Use one documented SSE transport for v0.1; do not reproduce both transports |
-| `src/lib/components/chat/Messages/Markdown.svelte` | Rich Markdown extensions and animation-frame batching during streaming | Start with a constrained Markdown renderer and batch visible updates |
-| `src/lib/apis/knowledge/index.ts`, `retrieval/index.ts`, `components/chat/Messages/Citations/` | Separate knowledge/retrieval APIs and citation presentation | Reserve a future retrieval boundary; see [RAG design](RAG_DESIGN.md) |
-| `package.json`, `src/lib/components/workspace/common/versionDiff.test.ts` | Vitest usage, Cypress dependency/scripts, ESLint, Prettier | Use Vitest plus Playwright for this new application; do not inherit the full dependency tree |
+| Observed source                                                                                | Finding                                                                                                 | Cytokine decision                                                                             |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `package.json`, `svelte.config.js`, `src/routes/+layout.js`                                    | Svelte/SvelteKit, TypeScript, Vite, Tailwind; static adapter and browser-only rendering                 | Use the same framework family and a static SPA with a separate BFF                            |
+| `src/routes/(app)/+layout.svelte`, `(app)/+page.svelte`, `(app)/c/[id]/+page.svelte`           | Shared layout owns substantial chat/tab behavior; chat pages are thin                                   | Keep route components thin; place a single active conversation controller in the chat feature |
+| `src/lib/components/layout/Sidebar.svelte`, `src/lib/stores/chatList.ts`                       | Persistent navigation; paginated list with deduplication and request-generation guards                  | Retain sidebar interaction and guard stale list responses; defer folders, pins, and tabs      |
+| `src/routes/auth/+page.svelte`, `src/lib/apis/auths/index.ts`                                  | Standard sign-in posts email/password with credentials; bearer tokens are also stored in `localStorage` | Implement username/password and a server-managed HttpOnly session cookie                      |
+| `src/lib/apis/index.ts`, `src/lib/components/chat/ModelSelector.svelte`                        | Model catalog, permissions, defaults, and optional multi-model comparison                               | Use a server-filtered catalog and one selected model per turn                                 |
+| `src/lib/components/chat/Chat.svelte`, `src/lib/apis/openai/index.ts`                          | Large coordinator combines history, tools, completion requests, persistence, and task controls          | Split transport, state transitions, and presentation into small modules                       |
+| `src/lib/apis/streaming/index.ts`, `src/routes/+layout.svelte`                                 | Both OpenAI-style SSE parsing and Socket.IO event infrastructure exist                                  | Use one documented SSE transport for v0.1; do not reproduce both transports                   |
+| `src/lib/components/chat/Messages/Markdown.svelte`                                             | Rich Markdown extensions and animation-frame batching during streaming                                  | Start with a constrained Markdown renderer and batch visible updates                          |
+| `src/lib/apis/knowledge/index.ts`, `retrieval/index.ts`, `components/chat/Messages/Citations/` | Separate knowledge/retrieval APIs and citation presentation                                             | Reserve a future retrieval boundary; see [RAG design](RAG_DESIGN.md)                          |
+| `package.json`, `src/lib/components/workspace/common/versionDiff.test.ts`                      | Vitest usage, Cypress dependency/scripts, ESLint, Prettier                                              | Use Vitest plus Playwright for this new application; do not inherit the full dependency tree  |
 
 This is a behavioral and architectural reference. Cytokine code, styling, and branding will be authored independently. Any later source or asset reuse requires reviewing the reference's `LICENSE` and `LICENSE_NOTICE` first.
 
@@ -57,18 +57,18 @@ The initial worker performs one text-generation turn; multi-agent coordination a
 
 ## 5. Technology and deployment decisions
 
-| Area | Decision and reason |
-| --- | --- |
-| UI/runtime | Svelte, SvelteKit, strict TypeScript; aligns with the inspected frontend and supports feature-oriented components |
-| Styling | Tailwind plus CSS design tokens for color, spacing, typography, focus, and surfaces |
-| Rendering | Static SPA; authenticated conversations do not require public search indexing. Accept initial JavaScript dependency and test startup performance |
-| Hosting | Static host behind the same origin as the BFF; production host selected by the platform owner during T00 |
-| State | Small feature-scoped Svelte stores/controllers; no global store containing every feature |
-| HTTP | One typed `fetch` wrapper with `credentials: 'include'`; relative `/api/v1` URLs |
-| Streaming | Fetch-based SSE reader with explicit cancellation, replay, and snapshot reconciliation |
-| Validation | Runtime schemas at HTTP/event boundaries; derive or generate types from the agreed contract |
-| Tests | Vitest, Svelte Testing Library, and Playwright; browser-level cookie verification is required |
-| Tooling | npm lockfile, ESLint, Prettier; compatible supported versions pinned during T01 |
+| Area       | Decision and reason                                                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| UI/runtime | Svelte, SvelteKit, strict TypeScript; aligns with the inspected frontend and supports feature-oriented components                                |
+| Styling    | Tailwind plus CSS design tokens for color, spacing, typography, focus, and surfaces                                                              |
+| Rendering  | Static SPA; authenticated conversations do not require public search indexing. Accept initial JavaScript dependency and test startup performance |
+| Hosting    | Static host behind the same origin as the BFF; production host selected by the platform owner during T00                                         |
+| State      | Small feature-scoped Svelte stores/controllers; no global store containing every feature                                                         |
+| HTTP       | One typed `fetch` wrapper with `credentials: 'include'`; relative `/api/v1` URLs                                                                 |
+| Streaming  | Fetch-based SSE reader with explicit cancellation, replay, and snapshot reconciliation                                                           |
+| Validation | Runtime schemas at HTTP/event boundaries; derive or generate types from the agreed contract                                                      |
+| Tests      | Vitest, Svelte Testing Library, and Playwright; browser-level cookie verification is required                                                    |
+| Tooling    | npm lockfile, ESLint, Prettier; compatible supported versions pinned during T01                                                                  |
 
 The reference declares Svelte `^5.53.10` and SvelteKit `^2.5.27`; do not copy its old engine bounds or dependency set blindly. T01 must record the selected Node/toolchain versions and compatibility evidence.
 
@@ -156,3 +156,11 @@ Stop sends a cancellation request, then waits for terminal status. Aborting a fe
 T00 resolves the BFF repository/owner, username directory/provisioning, tenant source, frontend host, and actual inference route. A supported backend execution mechanism and the deployed served-model IDs must be confirmed before a live release.
 
 RAG, uploads, run approvals, MCP tools, and an agent activity view are future capabilities. Their backend permissions and durable workflow semantics must be defined before UI controls are enabled. See [RAG_DESIGN](RAG_DESIGN.md) and the deferred backlog in [TASKS](TASKS.md).
+
+## Implemented local composition (2026-12-05)
+
+The independent implementation uses SvelteKit 3 configuration in `vite.config.ts`, `ssr=false`, adapter-static output `build/200.html`, and `#lib/` imports. The source-reference paths above describe OpenWebUI, not files to copy. Design tokens live in `src/lib/styles/tokens.css`.
+
+`conversation-store.ts` owns canonical metadata/messages, `submission-controller.ts` retains immutable uncertain actions, and `run-controller.ts` owns the visible stream and bounded recovery. Navigation aborts observers; only Stop requests backend cancellation. Account epochs reject stale responses. Markdown disables raw HTML/images and uses DOMPurify.
+
+The development BFF is `mocks/server/`; the reusable local static preview is `scripts/serve-static.ts`. These are development/verification tools, not the external production BFF. [Integration decisions](INTEGRATION_DECISIONS.md) document the remaining owners and service gates.

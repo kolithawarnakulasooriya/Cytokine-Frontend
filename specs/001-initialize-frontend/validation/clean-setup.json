@@ -1,0 +1,10 @@
+{
+  "scope": "Isolated source copy; fresh node_modules; no local credentials copied",
+  "results": {
+    "npm ci": 0,
+    "npm run check": 0,
+    "npm run build": 0,
+    "real_mode_requires_configuration": true,
+    "fresh_demo_http_start": true
+  }
+}

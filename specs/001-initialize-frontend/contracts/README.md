@@ -7,8 +7,11 @@ This directory records Phase 1 design, reviewed 2026-12-05, not a second executa
 - [HTTP operations](http.md): all 14 stable operation IDs, request/success representations, security context, and applicable failures.
 - [Events and recovery](events.md): event fields, ordering, message watermarks, subscription cursors, and termination/recovery semantics.
 - [Validation and generation](validation.md): schema dialect, manifest categories, coverage inventory, generated artifacts, command lifecycle, and compatibility limits.
+- [Frontend UI composition](ui.md): the five selected frontend stories, component inputs/intents, client-state ownership, account/view isolation, and accessible asynchronous states.
 
 These documents refine the planned root artifacts below; implementing them remains US1 and the later consumer/mock stories.
+
+The UI document consumes the wire baseline and specifies internal composition for selected T024–T093 work. It does not add an endpoint, event type, generated wire field, or another executable schema location.
 
 ## Canonical targets
 

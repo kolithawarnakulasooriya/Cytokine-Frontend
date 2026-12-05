@@ -2,6 +2,8 @@
 
 Status: planning baseline, 2026-12-04. Every task below is pending. Creation of these documents does not complete the working template or any application feature.
 
+The Spec Kit execution checklist is [specs/001-initialize-frontend/tasks.md](../specs/001-initialize-frontend/tasks.md), based on the feature's [specification](../specs/001-initialize-frontend/spec.md) and [implementation plan](../specs/001-initialize-frontend/plan.md). It expands this roadmap into sequential T001–T093 tasks grouped by user story, with a mapping back to the original T00–T07/B00–B05 identifiers below. Use that checklist for implementation; retain this document for release scope and deferred work.
+
 ## 1. First-iteration outcome and order
 
 Target release: **v0.1.0**. Deliver the five requested capabilities: working frontend template, username/password cookie authentication, chat list, chat interface, and model selection. [PRD](PRD.md) defines acceptance; [APIS](APIS.md) defines the proposed contract.
